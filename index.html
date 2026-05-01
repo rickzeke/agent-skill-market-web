@@ -1,0 +1,1854 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkillHub - AI Agent 技能模板市场</title>
+<style>
+/* ============ CSS Variables & Reset ============ */
+:root {
+  --bg: #0f0f1a;
+  --bg-card: #1a1a2e;
+  --bg-card-hover: #222240;
+  --bg-input: #16162a;
+  --bg-modal: #12122a;
+  --text: #e0e0f0;
+  --text-dim: #8888aa;
+  --text-bright: #ffffff;
+  --accent: #7c5cfc;
+  --accent2: #5ce0d4;
+  --accent3: #fc5c7d;
+  --accent4: #fcb15c;
+  --border: #2a2a45;
+  --shadow: 0 4px 24px rgba(0,0,0,0.3);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --gold: #f0c040;
+  --green: #4ade80;
+  --red: #f87171;
+  --blue: #60a5fa;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Noto Sans SC', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #444; }
+
+/* ============ Header ============ */
+.header {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(15,15,26,0.85); backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+}
+.header-inner {
+  max-width: 1320px; margin: 0 auto;
+  display: flex; align-items: center; gap: 32px;
+  height: 64px;
+}
+.logo {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 22px; font-weight: 800; color: var(--text-bright);
+  text-decoration: none; cursor: pointer;
+}
+.logo-icon {
+  width: 38px; height: 38px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+}
+.logo span.grad {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+
+.nav { display: flex; gap: 4px; margin-left: auto; }
+.nav-btn {
+  padding: 8px 18px; border-radius: var(--radius-sm);
+  border: none; background: transparent; color: var(--text-dim);
+  font-size: 14px; font-weight: 500; cursor: pointer;
+  transition: var(--transition); white-space: nowrap;
+}
+.nav-btn:hover { color: var(--text-bright); background: rgba(255,255,255,0.05); }
+.nav-btn.active { color: var(--accent); background: rgba(124,92,252,0.12); }
+.nav-btn .badge {
+  display: inline-block; margin-left: 6px;
+  background: var(--accent3); color: white; font-size: 11px;
+  padding: 1px 7px; border-radius: 10px; font-weight: 600;
+  transition: var(--transition);
+}
+.nav-btn.active .badge { background: var(--accent); }
+
+/* ============ Main Layout ============ */
+.main { max-width: 1320px; margin: 0 auto; padding: 24px; }
+.section { display: none; }
+.section.active { display: block; }
+
+/* ============ Hero & Stats ============ */
+.hero {
+  text-align: center; padding: 48px 24px 32px;
+  background: radial-gradient(ellipse at center, rgba(124,92,252,0.12) 0%, transparent 70%);
+  border-radius: var(--radius); margin-bottom: 32px;
+}
+.hero h1 {
+  font-size: 42px; font-weight: 800; color: var(--text-bright); margin-bottom: 12px;
+}
+.hero h1 span {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.hero p { color: var(--text-dim); font-size: 16px; max-width: 600px; margin: 0 auto 20px; }
+.stats-row {
+  display: flex; justify-content: center; gap: 40px; margin-top: 24px;
+}
+.stat-item { text-align: center; }
+.stat-num { font-size: 32px; font-weight: 800; color: var(--accent); }
+.stat-label { font-size: 13px; color: var(--text-dim); }
+
+/* ============ Search & Filters ============ */
+.search-bar {
+  display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap;
+}
+.search-input-wrapper {
+  flex: 1; min-width: 240px; position: relative;
+}
+.search-input-wrapper svg {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  width: 18px; height: 18px; color: var(--text-dim);
+}
+.search-input {
+  width: 100%; padding: 12px 16px 12px 42px;
+  background: var(--bg-input); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); color: var(--text);
+  font-size: 14px; outline: none; transition: var(--transition);
+}
+.search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124,92,252,0.15); }
+.search-input::placeholder { color: var(--text-dim); }
+
+.filter-select {
+  padding: 12px 36px 12px 14px; background: var(--bg-input);
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  color: var(--text); font-size: 14px; outline: none; cursor: pointer;
+  appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238888aa' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center;
+  transition: var(--transition);
+}
+.filter-select:focus { border-color: var(--accent); }
+
+/* Category Pills */
+.cat-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+.cat-pill {
+  padding: 7px 16px; border-radius: 20px; border: 1px solid var(--border);
+  background: transparent; color: var(--text-dim); font-size: 13px;
+  cursor: pointer; transition: var(--transition); white-space: nowrap;
+  display: flex; align-items: center; gap: 6px;
+}
+.cat-pill:hover { border-color: var(--accent); color: var(--text); }
+.cat-pill.active { background: var(--accent); border-color: var(--accent); color: white; font-weight: 500; }
+.cat-emoji { font-size: 15px; }
+
+/* ============ Card Grid ============ */
+.card-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px;
+  cursor: pointer; transition: var(--transition);
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0;
+  height: 3px; background: linear-gradient(90deg, var(--accent), var(--accent2));
+  transform: scaleX(0); transition: var(--transition);
+}
+.card:hover { 
+  background: var(--bg-card-hover); border-color: var(--accent2);
+  transform: translateY(-2px); box-shadow: var(--shadow);
+}
+.card:hover::before { transform: scaleX(1); }
+
+.card-header {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+}
+.card-title {
+  font-size: 16px; font-weight: 700; color: var(--text-bright);
+}
+.card-cat {
+  font-size: 11px; padding: 4px 10px; border-radius: 12px;
+  background: rgba(124,92,252,0.15); color: var(--accent);
+  font-weight: 500; white-space: nowrap;
+}
+.card-cat.编程 { background: rgba(96,165,250,0.15); color: var(--blue); }
+.card-cat.写作 { background: rgba(240,192,64,0.15); color: var(--gold); }
+.card-cat.数据分析 { background: rgba(74,222,128,0.15); color: var(--green); }
+.card-cat.设计 { background: rgba(252,91,125,0.15); color: var(--accent3); }
+.card-cat.生产力 { background: rgba(252,177,92,0.15); color: var(--accent4); }
+.card-cat.DevOps { background: rgba(160,120,248,0.15); color: #a078f8; }
+.card-cat.AI_ML { background: rgba(92,224,212,0.15); color: var(--accent2); }
+
+.card-desc {
+  font-size: 13px; color: var(--text-dim); line-height: 1.5;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.card-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border);
+}
+.card-stats { display: flex; gap: 14px; font-size: 12px; color: var(--text-dim); }
+.card-stat { display: flex; align-items: center; gap: 4px; }
+.card-stat svg { width: 14px; height: 14px; }
+.card-btn {
+  padding: 6px 14px; border-radius: 6px; border: 1px solid var(--accent);
+  background: transparent; color: var(--accent); font-size: 12px;
+  font-weight: 500; cursor: pointer; transition: var(--transition);
+}
+.card-btn:hover { background: var(--accent); color: white; }
+
+.empty-state {
+  text-align: center; padding: 60px 20px; color: var(--text-dim);
+}
+.empty-state svg { width: 64px; height: 64px; margin-bottom: 16px; opacity: 0.4; }
+.empty-state h3 { font-size: 18px; color: var(--text-bright); margin-bottom: 8px; }
+.empty-state p { font-size: 14px; }
+
+/* ============ Detail Modal ============ */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+}
+.modal {
+  background: var(--bg-modal); border: 1px solid var(--border);
+  border-radius: var(--radius); width: 100%; max-width: 760px;
+  max-height: 85vh; overflow-y: auto; box-shadow: var(--shadow);
+}
+.modal-close {
+  position: sticky; top: 0; z-index: 10; float: right;
+  width: 36px; height: 36px; border-radius: 50%; border: none;
+  background: rgba(255,255,255,0.06); color: var(--text-dim);
+  font-size: 18px; cursor: pointer; margin: 12px; display: flex;
+  align-items: center; justify-content: center; transition: var(--transition);
+}
+.modal-close:hover { background: rgba(255,255,255,0.12); color: var(--text-bright); }
+.modal-body { padding: 0 28px 28px; }
+.modal-title {
+  font-size: 24px; font-weight: 800; color: var(--text-bright);
+  margin-bottom: 6px;
+}
+.modal-meta {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  margin-bottom: 16px; font-size: 13px; color: var(--text-dim);
+}
+.modal-author {
+  display: flex; align-items: center; gap: 6px;
+}
+.modal-author-avatar {
+  width: 24px; height: 24px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  font-size: 12px; display: flex; align-items: center; justify-content: center;
+  color: white;
+}
+
+.modal-section { margin-bottom: 20px; }
+.modal-section h3 {
+  font-size: 14px; font-weight: 700; color: var(--text-bright);
+  margin-bottom: 8px; display: flex; align-items: center; gap: 6px;
+}
+
+.code-block {
+  background: #08081a; border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 16px;
+  font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+  font-size: 13px; line-height: 1.7;
+  color: var(--text); overflow-x: auto; position: relative;
+  white-space: pre-wrap; word-break: break-word;
+}
+.code-actions {
+  position: absolute; top: 8px; right: 8px; display: flex; gap: 4px;
+}
+.copy-btn {
+  padding: 4px 10px; border-radius: 5px; border: 1px solid var(--border);
+  background: rgba(255,255,255,0.06); color: var(--text-dim);
+  font-size: 11px; cursor: pointer; transition: var(--transition);
+  display: flex; align-items: center; gap: 4px;
+}
+.copy-btn:hover { background: var(--accent); color: white; border-color: var(--accent); }
+.copy-btn.copied { background: var(--green); color: #000; border-color: var(--green); }
+
+/* Ratings */
+.rating-display { display: flex; align-items: center; gap: 8px; }
+.stars { display: flex; gap: 2px; cursor: pointer; }
+.star { color: #333; font-size: 22px; transition: color 0.15s; }
+.star.filled { color: var(--gold); }
+.rating-num { font-size: 20px; font-weight: 700; color: var(--gold); }
+.rating-count { font-size: 12px; color: var(--text-dim); }
+
+/* ============ Comments ============ */
+.comment-list { display: flex; flex-direction: column; gap: 12px; max-height: 240px; overflow-y: auto; }
+.comment {
+  background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 12px;
+}
+.comment-header { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px; }
+.comment-user { font-weight: 600; color: var(--text-bright); }
+.comment-time { color: var(--text-dim); }
+.comment-text { font-size: 13px; color: var(--text); line-height: 1.5; }
+
+.comment-form { display: flex; gap: 8px; margin-top: 12px; }
+.comment-input {
+  flex: 1; padding: 10px 14px; background: var(--bg-input);
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  color: var(--text); font-size: 13px; outline: none;
+}
+.comment-input:focus { border-color: var(--accent); }
+.comment-submit {
+  padding: 10px 18px; background: var(--accent); color: white;
+  border: none; border-radius: var(--radius-sm); font-size: 13px;
+  cursor: pointer; transition: var(--transition); font-weight: 500;
+}
+.comment-submit:hover { background: #9070ff; }
+
+/* Favorite button */
+.fav-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 18px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: transparent;
+  color: var(--text-dim); font-size: 13px; cursor: pointer;
+  transition: var(--transition);
+}
+.fav-btn.faved { color: var(--accent3); border-color: var(--accent3); background: rgba(252,92,125,0.1); }
+.fav-btn:hover { border-color: var(--accent3); }
+
+/* Action buttons row */
+.action-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 20px; }
+
+/* ============ Publish Form ============ */
+.publish-container { max-width: 680px; margin: 0 auto; }
+.publish-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 32px;
+}
+
+.form-group { margin-bottom: 20px; }
+.form-label {
+  display: block; font-size: 13px; font-weight: 600;
+  color: var(--text-bright); margin-bottom: 6px;
+}
+.form-input {
+  width: 100%; padding: 12px 16px; background: var(--bg-input);
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  color: var(--text); font-size: 14px; outline: none; transition: var(--transition);
+}
+.form-input:focus { border-color: var(--accent); }
+.form-textarea {
+  width: 100%; padding: 12px 16px; background: var(--bg-input);
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  color: var(--text); font-size: 14px; outline: none; transition: var(--transition);
+  resize: vertical; font-family: inherit; min-height: 80px;
+}
+.form-textarea:focus { border-color: var(--accent); }
+.form-textarea.code {
+  font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+  font-size: 13px; min-height: 200px;
+}
+
+.submit-btn {
+  width: 100%; padding: 14px; background: linear-gradient(135deg, var(--accent), #9070ff);
+  color: white; border: none; border-radius: var(--radius-sm);
+  font-size: 16px; font-weight: 600; cursor: pointer; transition: var(--transition);
+}
+.submit-btn:hover { 
+  transform: translateY(-1px); box-shadow: 0 4px 20px rgba(124,92,252,0.3);
+}
+.submit-btn:active { transform: translateY(0); }
+
+.success-msg {
+  text-align: center; padding: 40px;
+  color: var(--green); font-size: 18px; font-weight: 600;
+}
+.success-msg svg { width: 48px; height: 48px; margin-bottom: 12px; }
+
+/* ============ Favorites ============ */
+.fav-empty {
+  text-align: center; padding: 60px 20px; color: var(--text-dim);
+}
+.fav-empty h3 { font-size: 18px; color: var(--text-bright); margin-bottom: 8px; }
+
+/* ============ Integration Guide ============ */
+.guide-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 24px; margin-bottom: 16px;
+}
+.guide-card h3 {
+  font-size: 16px; color: var(--text-bright); margin-bottom: 12px;
+  display: flex; align-items: center; gap: 8px;
+}
+.guide-steps { font-size: 13px; color: var(--text-dim); line-height: 2; }
+.guide-steps code {
+  background: rgba(124,92,252,0.15); color: var(--accent);
+  padding: 2px 6px; border-radius: 4px; font-size: 12px;
+}
+
+/* ============ Toast ============ */
+.toast-container { position: fixed; top: 80px; right: 24px; z-index: 999; display: flex; flex-direction: column; gap: 8px; }
+.toast {
+  padding: 12px 20px; border-radius: var(--radius-sm);
+  background: var(--bg-card); border: 1px solid var(--border);
+  color: var(--text); font-size: 13px; box-shadow: var(--shadow);
+  animation: slideIn 0.3s ease, fadeOut 0.3s ease 2.5s forwards;
+  display: flex; align-items: center; gap: 8px;
+}
+.toast.success { border-color: var(--green); }
+.toast.error { border-color: var(--red); }
+@keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes fadeOut { to { opacity: 0; transform: translateX(100%); } }
+
+/* ============ Responsive ============ */
+@media (max-width: 768px) {
+  .header { padding: 0 12px; }
+  .header-inner { gap: 12px; }
+  .hero h1 { font-size: 28px; }
+  .card-grid { grid-template-columns: 1fr; }
+  .search-bar { flex-direction: column; }
+  .stats-row { gap: 20px; }
+  .action-row { flex-direction: column; }
+  .modal { max-width: 95vw; }
+  .nav-btn { padding: 8px 12px; font-size: 13px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+  <div class="header-inner">
+    <div class="logo" onclick="navigateTo('market')">
+      <div class="logo-icon">⚡</div>
+      Skill<span class="grad">Hub</span>
+    </div>
+    <nav class="nav">
+      <button class="nav-btn active" data-nav="market" onclick="navigateTo('market')">
+        🏪 市场
+      </button>
+      <button class="nav-btn" data-nav="detail" onclick="navigateTo('detail')" style="display:none" id="nav-detail-btn">
+        📄 详情
+      </button>
+      <button class="nav-btn" data-nav="publish" onclick="navigateTo('publish')">
+        📝 发布
+      </button>
+      <button class="nav-btn" data-nav="favorites" onclick="navigateTo('favorites')" id="nav-fav-btn">
+        ❤️ 收藏 <span class="badge" id="fav-count-badge">0</span>
+      </button>
+      <button class="nav-btn" data-nav="guide" onclick="navigateTo('guide')">
+        📖 集成指引
+      </button>
+    </nav>
+  </div>
+</header>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Main Content -->
+<main class="main">
+
+<!-- ====== Market Section ====== -->
+<section class="section active" id="section-market">
+  <div class="hero">
+    <h1>发现 <span>精品技能模板</span></h1>
+    <p>为 AI Agent 提供标准化技能模板的发现、分享与评价平台，推动 Agent 生态技能标准化。</p>
+    <div class="stats-row">
+      <div class="stat-item"><div class="stat-num" id="stat-total">25</div><div class="stat-label">技能模板</div></div>
+      <div class="stat-item"><div class="stat-num">7</div><div class="stat-label">分类覆盖</div></div>
+      <div class="stat-item"><div class="stat-num" id="stat-users">128</div><div class="stat-label">活跃创作者</div></div>
+      <div class="stat-item"><div class="stat-num" id="stat-downloads">3.2k</div><div class="stat-label">累计下载</div></div>
+    </div>
+  </div>
+
+  <div class="search-bar">
+    <div class="search-input-wrapper">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="text" class="search-input" placeholder="搜索技能模板..." id="searchInput" oninput="renderMarket()">
+    </div>
+    <select class="filter-select" id="sortSelect" onchange="renderMarket()">
+      <option value="popular">🔥 最受欢迎</option>
+      <option value="newest">🆕 最新发布</option>
+      <option value="rating">⭐ 评分最高</option>
+      <option value="downloads">⬇️ 下载最多</option>
+    </select>
+  </div>
+
+  <div class="cat-pills" id="catPills"></div>
+
+  <div class="card-grid" id="cardGrid"></div>
+</section>
+
+<!-- ====== Detail Section ====== -->
+<section class="section" id="section-detail">
+  <div id="detailContent"></div>
+</section>
+
+<!-- ====== Publish Section ====== -->
+<section class="section" id="section-publish">
+  <div class="hero" style="padding: 32px 24px;">
+    <h1>发布 <span>技能模板</span></h1>
+    <p>分享你的 Agent 技能，帮助社区成长</p>
+  </div>
+  <div class="publish-container">
+    <div class="publish-card" id="publishForm">
+      <div class="form-group">
+        <label class="form-label">模板名称 *</label>
+        <input type="text" class="form-input" id="pubName" placeholder="给你的技能起个名字...">
+      </div>
+      <div class="form-group">
+        <label class="form-label">分类 *</label>
+        <select class="form-input" id="pubCategory">
+          <option value="">请选择分类</option>
+          <option value="编程">💻 编程</option>
+          <option value="写作">✍️ 写作</option>
+          <option value="数据分析">📊 数据分析</option>
+          <option value="设计">🎨 设计</option>
+          <option value="生产力">⚡ 生产力</option>
+          <option value="DevOps">🛠 DevOps</option>
+          <option value="AI/ML">🤖 AI/ML</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">简短描述 *</label>
+        <textarea class="form-textarea" id="pubDesc" placeholder="简要描述这个技能模板的用途..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">代码内容 *</label>
+        <textarea class="form-textarea code" id="pubCode" placeholder="# 在此粘贴你的 Skill 代码...&#10;&#10;示例：&#10;# SKILL.md&#10;## 功能&#10;这个技能可以帮助...&#10;&#10;## 使用方法&#10;..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">使用说明（Markdown）</label>
+        <textarea class="form-textarea" id="pubReadme" placeholder="用 Markdown 编写详细的使用说明..."></textarea>
+      </div>
+      <button class="submit-btn" onclick="publishTemplate()">🚀 发布模板</button>
+    </div>
+    <div id="publishSuccess" style="display:none;" class="publish-card">
+      <div class="success-msg">
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+        <p>🎉 模板发布成功！</p>
+        <p style="font-size:13px;color:var(--text-dim);margin-top:8px;">你的模板已添加到市场</p>
+        <button class="submit-btn" style="margin-top:20px;" onclick="resetPublishForm()">再发布一个</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== Favorites Section ====== -->
+<section class="section" id="section-favorites">
+  <div class="hero" style="padding: 32px 24px;">
+    <h1>我的 <span>收藏</span></h1>
+    <p>你收藏的技能模板会出现在这里</p>
+  </div>
+  <div class="card-grid" id="favGrid"></div>
+  <div class="fav-empty" id="favEmpty">
+    <h3>还没有收藏任何模板</h3>
+    <p>去市场逛逛，发现喜欢的技能模板吧</p>
+  </div>
+</section>
+
+<!-- ====== Integration Guide Section ====== -->
+<section class="section" id="section-guide">
+  <div class="hero" style="padding: 32px 24px;">
+    <h1>集成 <span>指引</span></h1>
+    <p>将技能模板快速集成到你的 AI Agent 环境</p>
+  </div>
+  
+  <div class="guide-card">
+    <h3>🤖 Claude Code</h3>
+    <div class="guide-steps">
+      <p>1. 将下载的 SKILL.md 文件放入项目根目录的 <code>.claude/skills/</code> 文件夹</p>
+      <p>2. 在项目根目录创建或编辑 <code>CLAUDE.md</code> 文件</p>
+      <p>3. 添加引用: <code>@.claude/skills/your-skill.md</code></p>
+      <p>4. Claude Code 将自动加载该技能</p>
+    </div>
+  </div>
+
+  <div class="guide-card">
+    <h3>🖱️ Cursor</h3>
+    <div class="guide-steps">
+      <p>1. 打开 Cursor 设置 → Rules → 添加自定义 Rule</p>
+      <p>2. 将 SKILL.md 内容粘贴到 Rule 编辑器中</p>
+      <p>3. 设置触发规则（Globs / 文件名匹配）</p>
+      <p>4. Cursor 的 AI 将在匹配时自动应用该技能</p>
+    </div>
+  </div>
+
+  <div class="guide-card">
+    <h3>🦞 OpenClaw</h3>
+    <div class="guide-steps">
+      <p>1. 将下载的 SKILL.md 放入 <code>~/.openclaw/workspace-dev/skills/</code> 或项目 skills 目录</p>
+      <p>2. 确保 SKILL.md 包含 name + description 头部元信息</p>
+      <p>3. OpenClaw 会在启动时自动扫描并加载该技能</p>
+      <p>4. 使用 <code>clawhub publish</code> 发布到公共仓库</p>
+    </div>
+  </div>
+
+  <div class="guide-card">
+    <h3>📋 通用集成方式</h3>
+    <div class="guide-steps">
+      <p>1. 点击任意模板的 <strong>复制代码</strong> 按钮</p>
+      <p>2. 在你的 AI Agent 的技能目录中创建 <code>SKILL.md</code> 文件</p>
+      <p>3. 粘贴复制的内容，根据需要修改参数</p>
+      <p>4. 重启或重新加载你的 AI Agent 环境</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+// ============ DATA ============
+
+const CATEGORIES = [
+  { id: 'all', name: '全部', emoji: '🌟' },
+  { id: '编程', name: '编程', emoji: '💻' },
+  { id: '写作', name: '写作', emoji: '✍️' },
+  { id: '数据分析', name: '数据分析', emoji: '📊' },
+  { id: '设计', name: '设计', emoji: '🎨' },
+  { id: '生产力', name: '生产力', emoji: '⚡' },
+  { id: 'DevOps', name: 'DevOps', emoji: '🛠' },
+  { id: 'AI/ML', name: 'AI/ML', emoji: '🤖' },
+];
+
+const BUILTIN_TEMPLATES = [
+  {
+    id: 't1',
+    name: 'Git Commit 自动化',
+    category: '编程',
+    description: '自动生成规范的 Git Commit Message，支持 Conventional Commits 格式',
+    author: 'SkillHub',
+    downloads: 1240,
+    rating: 4.8,
+    ratingCount: 89,
+    date: '2026-03-15',
+    code: `# Git Commit 自动化
+## 功能
+自动分析代码变更，生成符合 Conventional Commits 规范的提交信息。
+
+## 使用场景
+- 代码提交时自动生成规范 commit message
+- 支持 feat/fix/docs/refactor 等类型
+- 自动检测变更范围
+
+## 配置
+commit_style: conventional
+auto_push: false
+sign_off: true
+
+## 示例
+输入: "make login form responsive"
+输出: "feat(ui): add responsive login form layout"`,
+    readme: '在 Claude Code 或 Cursor 中激活此技能，AI 将自动帮助生成规范的 Git 提交信息。'
+  },
+  {
+    id: 't2',
+    name: 'TypeScript 类型生成器',
+    category: '编程',
+    description: '从 JSON 数据和 API 响应自动生成 TypeScript 类型定义',
+    author: 'TypeScript Ninja',
+    downloads: 980,
+    rating: 4.6,
+    ratingCount: 62,
+    date: '2026-03-20',
+    code: `# TypeScript 类型生成器
+## 功能
+自动从 JSON 数据或 API 响应生成 TypeScript 类型定义和接口。
+
+## 使用方法
+1. 提供 JSON 数据或 API 端点 URL
+2. 技能自动分析数据结构
+3. 生成完整的 TypeScript 类型定义
+4. 支持嵌套对象、数组、可选属性
+
+## 输出格式
+- Interface 定义
+- Type 别名
+- 枚举类型
+- 泛型支持`,
+    readme: '将这个 SKILL.md 放入 .claude/skills/ 目录即可使用。'
+  },
+  {
+    id: 't3',
+    name: 'React 组件脚手架',
+    category: '编程',
+    description: '快速生成 React 组件模板，支持 TypeScript、Storybook、测试文件',
+    author: 'React Master',
+    downloads: 2100,
+    rating: 4.9,
+    ratingCount: 156,
+    date: '2026-02-28',
+    code: `# React 组件脚手架
+## 功能
+一键生成完整的 React 组件文件结构。
+
+## 生成内容
+- ComponentName.tsx（主组件文件）
+- ComponentName.module.css（样式文件）
+- ComponentName.stories.tsx（Storybook 文件）
+- ComponentName.test.tsx（测试文件）
+- index.ts（导出文件）
+
+## 支持的选项
+- TypeScript / JavaScript
+- CSS Modules / Styled Components / Tailwind
+- React.memo / forwardRef
+- Props 接口自动推导`,
+    readme: '适用于 React 16.8+ 和 Next.js 项目。'
+  },
+  {
+    id: 't4',
+    name: 'Python 代码审查助手',
+    category: '编程',
+    description: '自动审查 Python 代码，检测安全漏洞、性能问题和代码异味',
+    author: 'PyCoder',
+    downloads: 760,
+    rating: 4.5,
+    ratingCount: 48,
+    date: '2026-04-01',
+    code: `# Python 代码审查助手
+## 功能
+自动扫描 Python 代码，发现潜在问题和改进建议。
+
+## 检查项
+- 安全漏洞（SQL注入、XSS等）
+- 性能瓶颈（循环优化、内存使用）
+- PEP 8 规范检查
+- 类型注解完整性
+- 异常处理最佳实践
+- 依赖库安全检查
+
+## 输出
+- 问题列表（按严重程度排序）
+- 修复建议（含示例代码）
+- 代码质量评分（0-100）`,
+    readme: '在代码审查 PR 时自动激活。'
+  },
+  {
+    id: 't5',
+    name: 'API 文档自动生成',
+    category: '编程',
+    description: '从代码注释和函数签名自动生成 REST API 文档',
+    author: 'DocBot',
+    downloads: 650,
+    rating: 4.3,
+    ratingCount: 35,
+    date: '2026-04-10',
+    code: `# API 文档自动生成
+## 功能
+从源代码中的注释和装饰器自动生成标准 API 文档。
+
+## 支持框架
+- FastAPI / Flask / Django (Python)
+- Express / NestJS (Node.js)
+- Spring Boot (Java)
+- Gin / Echo (Go)
+
+## 输出格式
+- OpenAPI 3.0 规范（JSON/YAML）
+- Markdown 格式文档
+- HTML 交互式文档
+
+## 用法
+在项目中 @启用 此技能，AI 将扫描接口代码自动生成文档。`,
+    readme: '将生成的 OpenAPI 文档导入 Swagger UI 或 Postman。'
+  },
+  {
+    id: 't6',
+    name: '技术博客大纲生成器',
+    category: '写作',
+    description: '根据技术主题快速生成结构化的博客文章大纲和关键点',
+    author: 'TechWriter',
+    downloads: 890,
+    rating: 4.7,
+    ratingCount: 72,
+    date: '2026-03-10',
+    code: `# 技术博客大纲生成器
+## 功能
+根据给定主题自动生成结构清晰的技术博客大纲。
+
+## 输出结构
+1. 标题（含 SEO 优化）
+2. 引言段落
+3. 背景知识
+4. 核心内容（3-5 个要点）
+5. 代码示例
+6. 最佳实践
+7. 总结与后续阅读
+
+## 风格选项
+- 教程型（step-by-step）
+- 分析型（深入对比）
+- 观点型（个人见解）
+- 速览型（quick overview）`,
+    readme: '输入博客主题，AI 自动生成完整大纲。'
+  },
+  {
+    id: 't7',
+    name: 'PRD 产品需求文档模板',
+    category: '写作',
+    description: '标准化的产品需求文档模板，包含完整的产品规范结构',
+    author: 'PM Pro',
+    downloads: 560,
+    rating: 4.4,
+    ratingCount: 41,
+    date: '2026-04-05',
+    code: `# PRD 产品需求文档模板
+## 功能
+提供标准化的产品需求文档结构和填写指引。
+
+## 文档结构
+1. 产品概述（愿景、目标）
+2. 用户角色与场景
+3. 功能需求（P0/P1/P2 优先级）
+4. 非功能需求（性能、安全、兼容性）
+5. UI/UX 设计要点
+6. 数据埋点需求
+7. 上线计划与验收标准
+8. 风险评估
+
+## 使用方式
+启用技能后，输入产品名称和简要描述，AI 将生成完整 PRD。`,
+    readme: '适用于 SaaS 产品和移动端应用的需求文档编写。'
+  },
+  {
+    id: 't8',
+    name: 'SQL 查询优化器',
+    category: '数据分析',
+    description: '分析 SQL 查询性能瓶颈，提供索引建议和查询重写方案',
+    author: 'DataOps',
+    downloads: 1100,
+    rating: 4.8,
+    ratingCount: 94,
+    date: '2026-02-15',
+    code: `# SQL 查询优化器
+## 功能
+分析 SQL 查询语句，发现性能问题并提供优化建议。
+
+## 检查项
+- 缺失索引检测
+- SELECT * 滥用提醒
+- JOIN 顺序优化
+- 子查询改写（CTE/临时表）
+- WHERE 条件优化（SARGable）
+- 聚合函数优化
+
+## 支持数据库
+- MySQL / PostgreSQL
+- SQL Server
+- SQLite
+- BigQuery / Snowflake
+
+## 输出
+- 原始查询耗时估算
+- 优化后查询耗时估算
+- 索引创建语句
+- 重写后的查询`,
+    readme: '将 SQL 粘贴到聊天中，技能自动分析并提供优化方案。'
+  },
+  {
+    id: 't9',
+    name: '数据可视化仪表板',
+    category: '数据分析',
+    description: '根据数据集自动推荐可视化方案，生成 Matplotlib/D3/ECharts 代码',
+    author: 'VizGuru',
+    downloads: 720,
+    rating: 4.5,
+    ratingCount: 55,
+    date: '2026-03-25',
+    code: `# 数据可视化仪表板生成器
+## 功能
+根据数据特征自动推荐最佳可视化图表类型和生成代码。
+
+## 支持的图表
+- 折线图 / 柱状图 / 散点图
+- 饼图 / 环形图 / 雷达图
+- 热力图 / 树图 / 桑基图
+- 地理地图
+
+## 支持的库
+- Python: Matplotlib / Plotly / Seaborn
+- JS: ECharts / D3.js / Chart.js
+- R: ggplot2
+
+## 使用方式
+1. 提供数据样本或描述数据结构
+2. 说明分析目标
+3. 技能自动推荐图表+生成代码`,
+    readme: '输入"展示月度销售额趋势"，AI 自动选择合适的图表类型。'
+  },
+  {
+    id: 't10',
+    name: 'CSV/Excel 数据处理管道',
+    category: '数据分析',
+    description: '自动化 CSV/Excel 数据清洗、转换和分析流程',
+    author: 'DataWrangler',
+    downloads: 830,
+    rating: 4.6,
+    ratingCount: 63,
+    date: '2026-04-12',
+    code: `# CSV/Excel 数据处理管道
+## 功能
+自动化数据处理流程：导入→清洗→转换→分析→导出。
+
+## 处理能力
+- 缺失值处理（填充/删除/插值）
+- 数据类型转换
+- 日期时间解析
+- 分组聚合（GroupBy/透视表）
+- 多表合并（Merge/Join/Concat）
+- 异常值检测与处理
+
+## 用法
+@数据处理 销售数据.csv --clean --aggregate monthly --output report.xlsx`,
+    readme: '将 CSV 文件路径发送给 AI，自动完成数据处理全流程。'
+  },
+  {
+    id: 't11',
+    name: 'UI 组件颜色系统生成',
+    category: '设计',
+    description: '从品牌色自动生成完整的 Design System 颜色调色板',
+    author: 'Design Systems',
+    downloads: 540,
+    rating: 4.3,
+    ratingCount: 38,
+    date: '2026-04-18',
+    code: `# UI 颜色系统生成器
+## 功能
+从单一品牌色自动生成完整的 UI 颜色系统。
+
+## 生成内容
+- Primary（50-950 梯度）
+- Secondary / Accent（互补色）
+- Neutral（灰阶系统）
+- Success / Warning / Error / Info（语义色）
+- Dark Mode 适配方案
+
+## 输出格式
+- CSS Custom Properties
+- Tailwind Config
+- Figma Tokens JSON
+- Design Token 格式
+
+## 色彩理论
+- 基于 HSLuv 感知均匀色彩空间
+- WCAG 2.1 AA/AAA 对比度合规`,
+    readme: '输入你的品牌主色 Hex 值，AI 生成完整的颜色系统。'
+  },
+  {
+    id: 't12',
+    name: 'Figma 设计转代码',
+    category: '设计',
+    description: '将 Figma 设计稿描述转化为前端代码（HTML/CSS/Tailwind/React）',
+    author: 'PixelPerfect',
+    downloads: 1400,
+    rating: 4.7,
+    ratingCount: 110,
+    date: '2026-03-01',
+    code: `# Figma 设计转代码工具
+## 功能
+将 UI 设计描述转换为高质量前端代码。
+
+## 支持的输出
+- HTML + CSS（纯静态）
+- Tailwind CSS
+- React JSX + Tailwind
+- Vue SFC + Tailwind
+- shadcn/ui 组件
+
+## 设计还原要点
+- 精确的间距系统（4px 网格）
+- 响应式断点适配
+- 字体层级（Type Scale）
+- 阴影和圆角规范
+- 交互动效描述
+
+## 使用方式
+描述你的 UI 设计或者提供 Figma 设计稿链接。`,
+    readme: '粘贴 Figma 设计稿描述或截图，AI 自动生成前端代码。'
+  },
+  {
+    id: 't13',
+    name: 'UI 无障碍检查',
+    category: '设计',
+    description: '检查 UI 代码的无障碍合规性，提供 WCAG 修复建议',
+    author: 'A11y Pro',
+    downloads: 420,
+    rating: 4.2,
+    ratingCount: 28,
+    date: '2026-04-22',
+    code: `# UI 无障碍（A11y）检查工具
+## 功能
+扫描 UI 代码，检测无障碍合规问题。
+
+## 检测项
+- 颜色对比度（WCAG AA/AAA）
+- 键盘导航支持
+- ARIA 标签完整性
+- 语义化 HTML 使用
+- 焦点管理
+- Screen Reader 兼容性
+- 表单标签关联
+
+## 输出
+- 问题列表（级别: Critical/Major/Minor）
+- 修复代码示例
+- WCAG 规范引用
+
+## 支持
+- HTML / React / Vue / Angular`,
+    readme: '将组件代码粘贴给 AI，获取完整的无障碍审查报告。'
+  },
+  {
+    id: 't14',
+    name: '会议纪要智能生成',
+    category: '生产力',
+    description: '从会议录音文字稿自动生成结构化的会议纪要和行动项',
+    author: 'MeetingMaster',
+    downloads: 950,
+    rating: 4.6,
+    ratingCount: 76,
+    date: '2026-03-08',
+    code: `# 会议纪要智能生成
+## 功能
+从会议文字稿自动提取关键信息，生成结构化纪要。
+
+## 输出内容
+- 会议基本信息（日期/参会人/时长）
+- 核心议题（3-5 项）
+- 讨论要点（每个议题 2-3 条）
+- 决议事项
+- 行动项（含负责人和截止日期）
+- 下次会议预告
+
+## 模板选择
+- 正式商务会议
+- 技术评审会议
+- 项目站会（Daily Standup）
+- 产品评审会
+- 1对1沟通`,
+    readme: '粘贴会议文字稿（或录音转写文本），AI 自动生成专业纪要。'
+  },
+  {
+    id: 't15',
+    name: '周报自动生成器',
+    category: '生产力',
+    description: '基于日常记录和 Git 提交自动生成结构化周报',
+    author: 'ReportBot',
+    downloads: 1200,
+    rating: 4.7,
+    ratingCount: 85,
+    date: '2026-03-18',
+    code: `# 周报自动生成器
+## 功能
+自动汇总一周工作内容，生成专业周报。
+
+## 数据来源
+- Git 提交记录
+- Jira/Trello 任务
+- Slack 消息摘要
+- 个人工作日志
+
+## 输出格式
+- 本周完成事项
+- 进行中的工作
+- 遇到的问题和风险
+- 下周计划
+- 需要协助的事项
+
+## 风格选项
+- 简洁型（要点列表）
+- 详细型（含上下文说明）
+- 数据驱动型（含量化指标）`,
+    readme: '周五下午 @启用周报生成器，AI 自动汇总一周工作。'
+  },
+  {
+    id: 't16',
+    name: 'OKR 目标管理系统',
+    category: '生产力',
+    description: '帮助制定、追踪和复盘 OKR 目标，提供进度可视化',
+    author: 'GoalTracker',
+    downloads: 610,
+    rating: 4.4,
+    ratingCount: 44,
+    date: '2026-04-08',
+    code: `# OKR 目标管理系统
+## 功能
+AI 辅助制定和跟踪 OKR 目标。
+
+## 工作流
+1. 目标制定（Objectives）
+2. 关键结果拆解（Key Results 3-5个）
+3. 周度进度更新
+4. 季度复盘总结
+5. 评分与改进建议
+
+## 智能分析
+- KR 完成度趋势
+- 阻塞项识别
+- 资源分配建议
+- 目标对齐检查
+
+## 模板
+- 个人季度 OKR
+- 团队季度 OKR
+- 项目里程碑 OKR`,
+    readme: '在新季度开始时，让 AI 帮助你制定和跟踪 OKR。'
+  },
+  {
+    id: 't17',
+    name: 'Docker 容器化向导',
+    category: 'DevOps',
+    description: '自动分析项目结构，生成优化的 Dockerfile 和 docker-compose 配置',
+    author: 'DevOps Pro',
+    downloads: 880,
+    rating: 4.6,
+    ratingCount: 67,
+    date: '2026-02-20',
+    code: `# Docker 容器化向导
+## 功能
+自动分析项目并生成优化的 Docker 配置。
+
+## 生成文件
+- Dockerfile（多阶段构建）
+- docker-compose.yml（含依赖服务）
+- .dockerignore
+- 部署脚本
+
+## 优化策略
+- 镜像层缓存优化
+- 最小化镜像体积（Alpine/Distroless）
+- 安全最佳实践（非 root 用户）
+- 健康检查配置
+- 资源限制设置
+
+## 支持项目类型
+- Node.js / Python / Go / Java
+- React / Next.js / Vue
+- Django / Flask / FastAPI`,
+    readme: '在项目根目录 @启用此技能，AI 自动检测项目并生成 Docker 配置。'
+  },
+  {
+    id: 't18',
+    name: 'CI/CD 流水线配置',
+    category: 'DevOps',
+    description: '根据项目类型自动生成 GitHub Actions / GitLab CI 配置',
+    author: 'PipelineBot',
+    downloads: 750,
+    rating: 4.5,
+    ratingCount: 52,
+    date: '2026-03-30',
+    code: `# CI/CD 流水线配置生成器
+## 功能
+自动生成完整的 CI/CD 流水线配置。
+
+## 支持的平台
+- GitHub Actions
+- GitLab CI
+- Jenkins Pipeline
+- CircleCI
+
+## 流水线阶段
+- 代码检查（Lint/Format）
+- 单元测试 + 覆盖率
+- 安全扫描
+- 构建打包
+- 自动化部署
+- 通知集成
+
+## 特色
+- 缓存策略优化
+- 并行任务编排
+- 环境特定配置`,
+    readme: '输入项目类型和部署目标，AI 生成完整 CI/CD 配置。'
+  },
+  {
+    id: 't19',
+    name: 'LLM Prompt 工程模板',
+    category: 'AI/ML',
+    description: '结构化 Prompt 模板库，包含角色设定、思维链、Few-shot 等模式',
+    author: 'PromptEngineer',
+    downloads: 1600,
+    rating: 4.9,
+    ratingCount: 134,
+    date: '2026-01-10',
+    code: `# LLM Prompt 工程模板
+## 功能
+提供高质量、可复用的 Prompt 模板集合。
+
+## 模板类型
+- 角色扮演型（System Prompt）
+- 思维链（Chain of Thought）
+- Few-shot 示例型
+- 结构化输出型（JSON/Schema）
+- 多轮对话型
+- 自我反思型（Self-Reflection）
+
+## 使用场景
+- 代码生成 / 审查
+- 文档写作 / 翻译
+- 数据分析 / 洞察
+- 创意写作 / 头脑风暴
+- 客服对话 / 技术支持
+
+## 最佳实践
+- 明确角色和边界
+- 提供正反示例
+- 设定输出格式
+- 分步引导思考`,
+    readme: '浏览模板库，找到适合你场景的 Prompt 模式并直接使用。'
+  },
+  {
+    id: 't20',
+    name: 'RAG 知识库构建助手',
+    category: 'AI/ML',
+    description: '辅助构建 RAG（检索增强生成）知识库，处理文档分块和向量化',
+    author: 'RAG Builder',
+    downloads: 680,
+    rating: 4.5,
+    ratingCount: 46,
+    date: '2026-04-15',
+    code: `# RAG 知识库构建助手
+## 功能
+辅助构建高质量的 RAG 知识库。
+
+## 工作流程
+1. 文档收集（PDF/Web/Markdown）
+2. 智能分块（Chunking Strategy）
+3. 元数据标注
+4. 向量化方案选择
+5. 检索策略配置
+6. 效果评估
+
+## 分块策略
+- 固定大小分块（500/1000/2000 tokens）
+- 语义分块（基于文档结构）
+- 递归分块（Markdown aware）
+
+## 支持的向量库
+- Chroma / Pinecone / Weaviate
+- Milvus / Qdrant
+- FAISS / LanceDB`,
+    readme: '按步骤引导构建企业级 RAG 知识库。'
+  },
+  {
+    id: 't21',
+    name: '模型微调指南',
+    category: 'AI/ML',
+    description: 'LLM 微调全流程指南，从数据准备到模型部署',
+    author: 'FineTuner',
+    downloads: 520,
+    rating: 4.3,
+    ratingCount: 33,
+    date: '2026-04-20',
+    code: `# 模型微调指南
+## 功能
+提供 LLM 微调的完整操作指南。
+
+## 涵盖内容
+- 数据准备（格式/清洗/增强）
+- 微调策略选择（LoRA/QLoRA/全量）
+- 超参数调优
+- 训练监控
+- 评估指标
+- 模型部署
+
+## 支持平台
+- Hugging Face
+- OpenAI Fine-tuning API
+- Together AI
+- Replicate
+
+## 数据格式模板
+- 对话格式（Chat）
+- 指令格式（Instruct）
+- 补全格式（Completion）`,
+    readme: '在开始微调之前，让 AI 帮你规划整个流程。'
+  },
+  {
+    id: 't22',
+    name: 'Agent 安全审计脚本',
+    category: 'DevOps',
+    description: '审计 AI Agent 的安全性，检测 Prompt 注入、数据泄露等风险',
+    author: 'SecurityBot',
+    downloads: 380,
+    rating: 4.4,
+    ratingCount: 27,
+    date: '2026-04-25',
+    code: `# Agent 安全审计脚本
+## 功能
+系统性审计 AI Agent 的安全配置和潜在风险。
+
+## 审计项目
+- Prompt 注入防护
+- 工具调用权限检查
+- 数据访问边界
+- 外部输出审查
+- 敏感信息泄漏检测
+- 沙箱隔离等级
+- 审计日志完整性
+
+## 输出报告
+- 风险等级（Critical/High/Medium/Low）
+- 漏洞详情
+- 修复建议
+- 安全加固清单
+
+## 适用环境
+- Claude Code / Cursor / Copilot
+- OpenClaw / LangChain Agents
+- 自定义 Agent 框架`,
+    readme: '定期审计 AI Agent 安全性，确保持续合规。'
+  },
+  {
+    id: 't23',
+    name: '代码迁移工具',
+    category: '编程',
+    description: '跨语言代码迁移，支持 JS→TS、Python 2→3、Java→Kotlin 等',
+    author: 'CodeMigrate',
+    downloads: 490,
+    rating: 4.2,
+    ratingCount: 31,
+    date: '2026-04-28',
+    code: `# 代码迁移工具
+## 功能
+辅助将代码从一种语言/版本迁移到另一种。
+
+## 支持迁移
+- JavaScript → TypeScript
+- Python 2 → Python 3
+- Java → Kotlin
+- React Class → Hooks
+- CSS → Tailwind CSS
+- REST → GraphQL
+
+## 迁移流程
+1. 代码分析
+2. 生成迁移计划
+3. 逐步迁移（文件级别）
+4. 测试兼容性
+5. 提交变更
+
+## 安全措施
+- 保留原始代码备份
+- 增量迁移支持
+- 回滚方案`,
+    readme: '提供源代码和迁移目标，AI 逐步完成代码迁移。'
+  },
+  {
+    id: 't24',
+    name: '数据报告自动撰写',
+    category: '数据分析',
+    description: '自动将数据分析结果转化为结构化的商业报告',
+    author: 'ReportGen',
+    downloads: 460,
+    rating: 4.3,
+    ratingCount: 34,
+    date: '2026-04-30',
+    code: `# 数据报告自动撰写
+## 功能
+将数据分析结果转化为通俗易懂的商业报告。
+
+## 报告结构
+1. 执行摘要（Executive Summary）
+2. 核心指标概览
+3. 趋势分析
+4. 异常发现
+5. 对比分析（YoY/MoM）
+6. 建议与行动方案
+7. 附录（数据明细）
+
+## 写作风格
+- 正式商务
+- 技术详细
+- 简洁要点
+- 故事叙述
+
+## 输出格式
+- Markdown
+- Google Docs
+- PowerPoint 大纲
+- Notion 页面`,
+    readme: '输入数据分析和关键发现，AI 自动生成完整商业报告。'
+  },
+  {
+    id: 't25',
+    name: 'Agent 技能测试框架',
+    category: 'DevOps',
+    description: '为 AI Agent 技能编写和执行自动化测试，确保技能质量',
+    author: 'SkillQA',
+    downloads: 340,
+    rating: 4.1,
+    ratingCount: 22,
+    date: '2026-05-01',
+    code: `# Agent 技能测试框架
+## 功能
+为 AI Agent 技能提供测试框架和模板。
+
+## 测试类型
+- 功能测试（技能是否正确执行）
+- 边界测试（极端输入处理）
+- 安全测试（Prompt 注入防护）
+- 性能测试（响应时间）
+- 回归测试（版本兼容性）
+
+## 测试用例模板
+## Test: {测试名称}
+## Input: {输入内容}
+## Expected: {预期输出}
+## Context: {上下文}
+
+## 集成方式
+- CI/CD 管道集成
+- 技能发布前必测
+- 定期自动化执行`,
+    readme: '在发布技能前使用此框架编写测试用例，确保质量。'
+  }
+];
+
+// ============ STATE ============
+let currentCategory = 'all';
+let activeDetailId = null;
+let favorites = JSON.parse(localStorage.getItem('skillhub_favorites') || '[]');
+let userTemplates = JSON.parse(localStorage.getItem('skillhub_user_templates') || '[]');
+let ratings = JSON.parse(localStorage.getItem('skillhub_ratings') || '{}');
+let comments = JSON.parse(localStorage.getItem('skillhub_comments') || '{}');
+
+function getAllTemplates() {
+  return [...BUILTIN_TEMPLATES, ...userTemplates];
+}
+
+function saveFavorites() { localStorage.setItem('skillhub_favorites', JSON.stringify(favorites)); updateFavBadge(); }
+function saveRatings() { localStorage.setItem('skillhub_ratings', JSON.stringify(ratings)); }
+function saveComments() { localStorage.setItem('skillhub_comments', JSON.stringify(comments)); }
+function saveUserTemplates() { localStorage.setItem('skillhub_user_templates', JSON.stringify(userTemplates)); }
+
+// ============ NAVIGATION ============
+function navigateTo(section) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+
+  const sec = document.getElementById('section-' + section);
+  if (sec) sec.classList.add('active');
+
+  const navBtn = document.querySelector(`[data-nav="${section}"]`);
+  if (navBtn) navBtn.classList.add('active');
+
+  if (section === 'market') renderMarket();
+  if (section === 'favorites') renderFavorites();
+  if (section === 'detail' && activeDetailId) renderDetail(activeDetailId);
+  if (section === 'publish') renderPublishForm();
+}
+
+// ============ MARKET ============
+function renderCategoryPills() {
+  const container = document.getElementById('catPills');
+  container.innerHTML = CATEGORIES.map(c => `
+    <button class="cat-pill ${currentCategory === c.id ? 'active' : ''}"
+            onclick="selectCategory('${c.id}')">
+      <span class="cat-emoji">${c.emoji}</span> ${c.name}
+    </button>
+  `).join('');
+}
+
+function selectCategory(catId) {
+  currentCategory = catId;
+  renderMarket();
+}
+
+function renderMarket() {
+  const searchQuery = document.getElementById('searchInput').value.toLowerCase();
+  const sortBy = document.getElementById('sortSelect').value;
+
+  let templates = getAllTemplates();
+
+  // Filter by category
+  if (currentCategory !== 'all') {
+    templates = templates.filter(t => t.category === currentCategory);
+  }
+
+  // Filter by search
+  if (searchQuery) {
+    templates = templates.filter(t =>
+      t.name.toLowerCase().includes(searchQuery) ||
+      t.description.toLowerCase().includes(searchQuery) ||
+      t.category.toLowerCase().includes(searchQuery) ||
+      t.author.toLowerCase().includes(searchQuery)
+    );
+  }
+
+  // Sort
+  switch (sortBy) {
+    case 'newest': templates.sort((a, b) => new Date(b.date) - new Date(a.date)); break;
+    case 'rating': templates.sort((a, b) => b.rating - a.rating); break;
+    case 'downloads': templates.sort((a, b) => b.downloads - a.downloads); break;
+    case 'popular':
+    default: templates.sort((a, b) => (b.downloads + b.ratingCount * 10) - (a.downloads + a.ratingCount * 10)); break;
+  }
+
+  renderCategoryPills();
+
+  const grid = document.getElementById('cardGrid');
+  if (templates.length === 0) {
+    grid.innerHTML = `<div class="empty-state">
+      <h3>😕 没有找到匹配的模板</h3>
+      <p>试试换个关键词或分类筛选</p>
+    </div>`;
+  } else {
+    grid.innerHTML = templates.map(t => {
+      const isFav = favorites.includes(t.id);
+      return `
+      <div class="card" onclick="openDetail('${t.id}')">
+        <div class="card-header">
+          <div class="card-title">${escHtml(t.name)}</div>
+          <div class="card-cat ${t.category}">${t.category}</div>
+        </div>
+        <div class="card-desc">${escHtml(t.description)}</div>
+        <div class="card-footer">
+          <div class="card-stats">
+            <div class="card-stat" title="评分">
+              <svg viewBox="0 0 24 24" fill="var(--gold)"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+              ${t.rating}
+            </div>
+            <div class="card-stat" title="下载">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              ${formatNum(t.downloads)}
+            </div>
+            <div class="card-stat" title="评论">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              ${(comments[t.id] || []).length}
+            </div>
+          </div>
+          <button class="card-btn" onclick="event.stopPropagation(); toggleFav('${t.id}')">
+            ${isFav ? '❤️ 已收藏' : '🤍 收藏'}
+          </button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  document.getElementById('stat-total').textContent = getAllTemplates().length;
+}
+
+// ============ DETAIL ============
+function openDetail(id) {
+  activeDetailId = id;
+  navigateTo('detail');
+  // Also highlight the detail nav
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const detailBtn = document.getElementById('nav-detail-btn');
+  if (detailBtn) { detailBtn.style.display = 'inline-flex'; detailBtn.classList.add('active'); }
+  renderDetail(id);
+}
+
+function renderDetail(id) {
+  const templates = getAllTemplates();
+  const t = templates.find(x => x.id === id);
+  if (!t) {
+    document.getElementById('detailContent').innerHTML = '<div class="empty-state"><h3>模板未找到</h3></div>';
+    return;
+  }
+
+  const isFav = favorites.includes(id);
+  const templateRatings = ratings[id] || [];
+  const avgRating = templateRatings.length > 0
+    ? (templateRatings.reduce((a, b) => a + b, 0) / templateRatings.length).toFixed(1)
+    : t.rating;
+  const templateComments = comments[id] || [];
+
+  document.getElementById('detailContent').innerHTML = `
+    <div class="modal-overlay" onclick="if(event.target===this)navigateTo('market')">
+      <div class="modal">
+        <button class="modal-close" onclick="navigateTo('market')">✕</button>
+        <div class="modal-body">
+          <div class="modal-title">${escHtml(t.name)}</div>
+          <div class="modal-meta">
+            <span class="card-cat ${t.category}">${t.category}</span>
+            <span class="modal-author">
+              <span class="modal-author-avatar">${t.author[0]}</span>
+              ${escHtml(t.author)}
+            </span>
+            <span>📅 ${t.date}</span>
+            <span>⬇️ ${formatNum(t.downloads)} 下载</span>
+          </div>
+
+          <div class="modal-section">
+            <p style="font-size:14px;color:var(--text);line-height:1.7;">${escHtml(t.description)}</p>
+          </div>
+
+          <div class="modal-section">
+            <h3>⭐ 评分 (${avgRating} / 5.0 · ${templateRatings.length} 人评分)</h3>
+            <div class="rating-display">
+              <div class="stars">${renderStars(avgRating, id)}</div>
+              <span class="rating-num">${avgRating}</span>
+            </div>
+          </div>
+
+          <div class="modal-section">
+            <h3>💬 评论 (${templateComments.length})</h3>
+            <div class="comment-list">
+              ${templateComments.length === 0
+                ? '<p style="color:var(--text-dim);font-size:13px;">暂无评论，来写第一条吧</p>'
+                : templateComments.map((c, i) => `
+                  <div class="comment">
+                    <div class="comment-header">
+                      <span class="comment-user">${escHtml(c.user)}</span>
+                      <span class="comment-time">${c.time}</span>
+                    </div>
+                    <div class="comment-text">${escHtml(c.text)}</div>
+                  </div>
+                `).join('')}
+            </div>
+            <div class="comment-form">
+              <input type="text" class="comment-input" id="commentInput-${id}" placeholder="写下你的评论...">
+              <button class="comment-submit" onclick="addComment('${id}')">发送</button>
+            </div>
+          </div>
+
+          <div class="modal-section">
+            <h3>📋 代码预览</h3>
+            <div style="position:relative;">
+              <div class="code-block">${escHtml(t.code)}</div>
+              <div class="code-actions">
+                <button class="copy-btn" id="copyBtn-${id}" onclick="copyCode('${id}')">
+                  📋 复制代码
+                </button>
+              </div>
+            </div>
+          </div>
+
+          ${t.readme ? `
+          <div class="modal-section">
+            <h3>📖 使用说明</h3>
+            <div style="font-size:13px;color:var(--text);line-height:1.7;background:rgba(255,255,255,0.02);padding:16px;border-radius:var(--radius-sm);border:1px solid var(--border);">
+              ${escHtml(t.readme)}
+            </div>
+          </div>` : ''}
+
+          <div class="action-row">
+            <button class="fav-btn ${isFav ? 'faved' : ''}" onclick="toggleFav('${id}');openDetail('${id}');">
+              ${isFav ? '❤️ 已收藏' : '🤍 加入收藏'}
+            </button>
+            <button class="fav-btn" onclick="copyCode('${id}')">📋 复制代码</button>
+            <button class="fav-btn" onclick="incrementDownload('${id}')">⬇️ 下载模板</button>
+            <button class="fav-btn" onclick="navigateTo('guide')">📖 集成指引</button>
+            <button class="fav-btn" onclick="navigateTo('market')">↩️ 返回市场</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderStars(rating, templateId) {
+  const r = parseFloat(rating);
+  let html = '';
+  for (let i = 1; i <= 5; i++) {
+    html += `<span class="star ${i <= rating ? 'filled' : ''}" onclick="rateTemplate('${templateId}', ${i})" title="评分 ${i}">★</span>`;
+  }
+  return html;
+}
+
+function rateTemplate(id, score) {
+  if (!ratings[id]) ratings[id] = [];
+  ratings[id].push(score);
+  saveRatings();
+  showToast('评分成功！感谢你的反馈 ⭐', 'success');
+  renderDetail(id);
+}
+
+function addComment(id) {
+  const input = document.getElementById('commentInput-' + id);
+  const text = input.value.trim();
+  if (!text) return;
+
+  if (!comments[id]) comments[id] = [];
+  comments[id].push({
+    user: '匿名用户',
+    text: text,
+    time: new Date().toISOString().slice(0, 10)
+  });
+  saveComments();
+  input.value = '';
+  showToast('评论发布成功 💬', 'success');
+  renderDetail(id);
+}
+
+function incrementDownload(id) {
+  const t = getAllTemplates().find(x => x.id === id);
+  if (t) {
+    t.downloads = (t.downloads || 0) + 1;
+    if (userTemplates.find(x => x.id === id)) {
+      saveUserTemplates();
+    }
+    showToast('下载成功！查看集成指引开始使用 📦', 'success');
+    if (document.getElementById('section-market').classList.contains('active')) renderMarket();
+  }
+}
+
+// ============ COPY CODE ============
+function copyCode(id) {
+  const t = getAllTemplates().find(x => x.id === id);
+  if (!t) return;
+
+  navigator.clipboard.writeText(t.code).then(() => {
+    const btn = document.getElementById('copyBtn-' + id);
+    if (btn) {
+      btn.innerHTML = '✅ 已复制!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.innerHTML = '📋 复制代码'; btn.classList.remove('copied'); }, 2000);
+    }
+    showToast('代码已复制到剪贴板 📋', 'success');
+  }).catch(() => showToast('复制失败，请手动选择复制', 'error'));
+}
+
+// ============ FAVORITES ============
+function toggleFav(id) {
+  const idx = favorites.indexOf(id);
+  if (idx >= 0) {
+    favorites.splice(idx, 1);
+    showToast('已取消收藏', 'success');
+  } else {
+    favorites.push(id);
+    showToast('已加入收藏 ❤️', 'success');
+  }
+  saveFavorites();
+
+  if (document.getElementById('section-market').classList.contains('active')) renderMarket();
+  if (document.getElementById('section-favorites').classList.contains('active')) renderFavorites();
+}
+
+function renderFavorites() {
+  const templates = getAllTemplates().filter(t => favorites.includes(t.id));
+  const grid = document.getElementById('favGrid');
+  const empty = document.getElementById('favEmpty');
+
+  if (templates.length === 0) {
+    grid.innerHTML = '';
+    empty.style.display = 'block';
+  } else {
+    empty.style.display = 'none';
+    grid.innerHTML = templates.map(t => `
+      <div class="card" onclick="openDetail('${t.id}')">
+        <div class="card-header">
+          <div class="card-title">${escHtml(t.name)}</div>
+          <div class="card-cat ${t.category}">${t.category}</div>
+        </div>
+        <div class="card-desc">${escHtml(t.description)}</div>
+        <div class="card-footer">
+          <div class="card-stats">
+            <div class="card-stat">⭐ ${t.rating}</div>
+            <div class="card-stat">⬇️ ${formatNum(t.downloads)}</div>
+          </div>
+          <button class="card-btn" onclick="event.stopPropagation(); toggleFav('${t.id}')">❤️ 取消收藏</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  updateFavBadge();
+}
+
+function updateFavBadge() {
+  document.getElementById('fav-count-badge').textContent = favorites.length;
+}
+
+// ============ PUBLISH ============
+function renderPublishForm() {
+  document.getElementById('publishForm').style.display = 'block';
+  document.getElementById('publishSuccess').style.display = 'none';
+}
+
+function resetPublishForm() {
+  document.getElementById('pubName').value = '';
+  document.getElementById('pubCategory').value = '';
+  document.getElementById('pubDesc').value = '';
+  document.getElementById('pubCode').value = '';
+  document.getElementById('pubReadme').value = '';
+  renderPublishForm();
+}
+
+function publishTemplate() {
+  const name = document.getElementById('pubName').value.trim();
+  const category = document.getElementById('pubCategory').value;
+  const description = document.getElementById('pubDesc').value.trim();
+  const code = document.getElementById('pubCode').value.trim();
+  const readme = document.getElementById('pubReadme').value.trim();
+
+  if (!name || !category || !description || !code) {
+    showToast('请填写所有必填字段（名称/分类/描述/代码）', 'error');
+    return;
+  }
+
+  const newTemplate = {
+    id: 'user-' + Date.now(),
+    name,
+    category,
+    description,
+    author: '社区用户',
+    downloads: 0,
+    rating: 5.0,
+    ratingCount: 0,
+    date: new Date().toISOString().slice(0, 10),
+    code,
+    readme
+  };
+
+  userTemplates.unshift(newTemplate);
+  saveUserTemplates();
+
+  document.getElementById('publishForm').style.display = 'none';
+  document.getElementById('publishSuccess').style.display = 'block';
+  showToast('模板发布成功！🎉', 'success');
+}
+
+// ============ TOAST ============
+function showToast(msg, type) {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = 'toast ' + type;
+  toast.textContent = msg;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+
+// ============ HELPERS ============
+function escHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function formatNum(n) {
+  if (n >= 1000) return (n / 1000).toFixed(1) + 'k';
+  return n.toString();
+}
+
+// ============ INIT ============
+updateFavBadge();
+renderMarket();
+</script>
+</body>
+</html>
